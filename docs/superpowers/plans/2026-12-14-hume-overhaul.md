@@ -18,4 +18,4 @@ Search queue must omit unrelated results; explicit collections must retain order
 - [x] Add shared spring press/entrance transitions and update floating navigation/player/settings/details/lyrics styling. Verify reduced motion and player bounds.
 - [x] Build, unit test and lint; review diff; inspect primary screens on Android when possible.
 - [x] Bump version; sign release with existing key; verify certificate and in-place 1.1.1 update with seeded library data.
-- [ ] Publish source and signed APK, checksums and concise release notes.
+- [x] Publish source and signed APK, checksums and concise release notes.

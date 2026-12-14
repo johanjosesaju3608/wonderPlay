@@ -11,3 +11,4 @@
 - Native Java upgrade probe avoids renamed app/Kotlin classes in old minified releases. Default test runner remains AndroidJUnitRunner; -PupgradeProbe=true selects the probe.
 - Final review: no remaining important actionable findings.
 - Live signed-APK smoke check: Jhoome Jo Pathaan search succeeded, playback reached Media3 state3/playing, radio added six related tracks (queue size7).
+- Published v1.2.0 with signed APK and SHA256SUMS.txt. GitHub asset digest matches the tested APK. Direct public-download check encountered connection resets in this environment.
