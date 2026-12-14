@@ -42,7 +42,7 @@ internal fun PlayerSurface(state:PlayerState,vm:AppViewModel,expanded:Boolean,on
     val current=state.current ?: return
     val reduced=LocalReducedMotion.current
     val haptics=LocalWonderHaptics.current
-    val animatedFraction by animateFloatAsState(if(expanded) 1f else 0f,if(reduced) tween(0) else spring(dampingRatio=.88f,stiffness=420f),label="player expansion")
+    val animatedFraction by animateFloatAsState(if(expanded) 1f else 0f,if(reduced) tween(0) else spring(dampingRatio=.68f,stiffness=300f),label="player expansion")
     val fraction = playerLayoutFraction(animatedFraction)
     val scope=rememberCoroutineScope()
     val boundaryFade=remember { Animatable(1f) }
@@ -62,11 +62,11 @@ internal fun PlayerSurface(state:PlayerState,vm:AppViewModel,expanded:Boolean,on
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width=maxWidth; val height=maxHeight
-        val artSize=lerp(50.dp,minOf(width-48.dp,height*.39f),fraction)
-        Surface(Modifier.align(Alignment.BottomCenter).padding(bottom=lerp(88.dp,0.dp,fraction),start=lerp(12.dp,0.dp,fraction),end=lerp(12.dp,0.dp,fraction))
-            .fillMaxWidth().height(lerp(72.dp,height,fraction)).alpha(boundaryFade.value).testTag(if(expanded) "Expanded player" else "Mini player").then(miniGesture),shape=androidx.compose.foundation.shape.RoundedCornerShape(topStart=22.dp,topEnd=22.dp,bottomStart=lerp(22.dp,0.dp,fraction),bottomEnd=lerp(22.dp,0.dp,fraction)),color=MaterialTheme.colorScheme.surfaceContainer,tonalElevation=0.dp) {
+        val artSize=lerp(54.dp,minOf(width-56.dp,height*.39f),fraction)
+        Surface(Modifier.align(Alignment.BottomCenter).padding(bottom=lerp(96.dp,0.dp,fraction),start=lerp(12.dp,0.dp,fraction),end=lerp(12.dp,0.dp,fraction))
+            .fillMaxWidth().height(lerp(78.dp,height,fraction)).alpha(boundaryFade.value).testTag(if(expanded) "Expanded player" else "Mini player").then(miniGesture),shape=androidx.compose.foundation.shape.RoundedCornerShape(topStart=lerp(28.dp,0.dp,fraction),topEnd=lerp(28.dp,0.dp,fraction),bottomStart=lerp(28.dp,0.dp,fraction),bottomEnd=lerp(28.dp,0.dp,fraction)),color=MaterialTheme.colorScheme.surfaceContainer,tonalElevation=0.dp) {
             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(LocalPlayerGradient.current))) {
-                val artModifier=Modifier.offset(x=lerp(10.dp,(width-artSize)/2,fraction),y=lerp(10.dp,64.dp,fraction)).size(artSize)
+                val artModifier=Modifier.offset(x=lerp(10.dp,(width-artSize)/2,fraction),y=lerp(12.dp,72.dp,fraction)).size(artSize)
                 Crossfade(current,modifier=artModifier,animationSpec=tween(if(reduced) 0 else 220),label="cover") { track ->
                     var dx by remember { mutableFloatStateOf(0f) }; var dy by remember { mutableFloatStateOf(0f) }
                     Artwork(track,Modifier.fillMaxSize().then(if(!expanded) Modifier else Modifier.pointerInput(expanded) {
@@ -76,7 +76,7 @@ internal fun PlayerSurface(state:PlayerState,vm:AppViewModel,expanded:Boolean,on
                         }) { change,drag -> change.consume();dx+=drag.x;dy+=drag.y }
                     }),description="Artwork for ${track.title}")
                 }
-                if(fraction<.5f) Row(Modifier.fillMaxSize().clickable(enabled=!expanded) { haptics.perform(HapticEvent.SELECT);onExpanded(true) }.padding(start=72.dp,end=8.dp).alpha(1-fraction*2),verticalAlignment=Alignment.CenterVertically) {
+                if(fraction<.5f) Row(Modifier.fillMaxSize().clickable(enabled=!expanded) { haptics.perform(HapticEvent.SELECT);onExpanded(true) }.padding(start=78.dp,end=8.dp).alpha(1-fraction*2),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text(current.title,modifier=if(reduced) Modifier else Modifier.basicMarquee(iterations=Int.MAX_VALUE),maxLines=1,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.titleSmall); Text(current.artist,modifier=if(reduced) Modifier else Modifier.basicMarquee(iterations=Int.MAX_VALUE),maxLines=1,overflow=TextOverflow.Ellipsis,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall) }
                     TactileIcon(if(state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,if(state.isPlaying) "Pause" else "Play",vm.player::togglePlayPause)
                     TactileIcon(Icons.Rounded.SkipNext,"Next track",vm.player::next,enabled=state.queue.size>1,event=HapticEvent.SKIP)
@@ -84,10 +84,10 @@ internal fun PlayerSurface(state:PlayerState,vm:AppViewModel,expanded:Boolean,on
                 if(fraction>.5f) {
                     Row(Modifier.fillMaxWidth().height(56.dp).alpha((fraction-.5f)*2).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
                         TactileIcon(Icons.Rounded.KeyboardArrowDown,"Close player",{onExpanded(false)},event=HapticEvent.DISMISS)
-                        Text("NOW PLAYING",style=MaterialTheme.typography.labelSmall,modifier=Modifier.weight(1f),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                        Text("YOUR SOUND, RIGHT NOW",style=MaterialTheme.typography.labelSmall,modifier=Modifier.weight(1f),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
                         TactileIcon(Icons.Rounded.MoreHoriz,"Track options",onMenu)
                     }
-                    Column(Modifier.fillMaxSize().padding(top=64.dp+artSize+22.dp).alpha((fraction-.5f)*2).verticalScroll(rememberScrollState()).padding(horizontal=28.dp).padding(bottom=22.dp)) {
+                    Column(Modifier.fillMaxSize().padding(top=72.dp+artSize+24.dp).alpha((fraction-.5f)*2).verticalScroll(rememberScrollState()).padding(horizontal=28.dp).padding(bottom=22.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(current.title,style=MaterialTheme.typography.headlineMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
@@ -105,12 +105,12 @@ internal fun PlayerSurface(state:PlayerState,vm:AppViewModel,expanded:Boolean,on
                             onValueChangeFinished={vm.player.seekTo(seek.toLong());seeking=false;haptics.perform(HapticEvent.SEEK)},valueRange=0f..state.durationMs.coerceAtLeast(1).toFloat(),enabled=state.durationMs>0,
                             modifier=Modifier.fillMaxWidth().semantics {contentDescription="Playback position"},
                             thumb={ Box(Modifier.size(12.dp).background(MaterialTheme.colorScheme.primary,androidx.compose.foundation.shape.CircleShape)) },
-                            track={ Box(Modifier.fillMaxWidth().height(3.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha=.16f),androidx.compose.foundation.shape.CircleShape)) {
+                            track={ Box(Modifier.fillMaxWidth().height(5.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha=.16f),androidx.compose.foundation.shape.CircleShape)) {
                                 val progress=((if(seeking) seek else state.positionMs.toFloat())/state.durationMs.coerceAtLeast(1)).coerceIn(0f,1f)
                                 Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(MaterialTheme.colorScheme.primary,androidx.compose.foundation.shape.CircleShape))
                             } })
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) { Text(timeLabel(if(seeking) seek.toLong() else state.positionMs),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant);Text(timeLabel(state.durationMs),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant) }
-                        Row(Modifier.fillMaxWidth().padding(vertical=14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceEvenly) {
+                        Row(Modifier.fillMaxWidth().padding(vertical=14.dp).background(MaterialTheme.colorScheme.surface.copy(alpha=.55f),Shape.panel).padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceEvenly) {
                             TactileIcon(Icons.Rounded.Shuffle,"${if(state.shuffle) "Disable" else "Enable"} shuffle",{vm.player.setShuffle(!state.shuffle)},selected=state.shuffle)
                             TactileIcon(Icons.Rounded.SkipPrevious,"Previous track",vm.player::previous,event=HapticEvent.SKIP)
                             TactileIcon(if(state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,if(state.isPlaying) "Pause playback" else "Start playback",vm.player::togglePlayPause,Modifier.size(72.dp),filled=true)

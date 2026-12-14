@@ -42,19 +42,19 @@ internal object Space {
     val large = 48.dp
 }
 internal object Shape {
-    val artwork = RoundedCornerShape(8.dp)
-    val control = RoundedCornerShape(14.dp)
-    val panel = RoundedCornerShape(22.dp)
+    val artwork = RoundedCornerShape(20.dp)
+    val control = RoundedCornerShape(24.dp)
+    val panel = RoundedCornerShape(32.dp)
 }
 internal val LocalReducedMotion = staticCompositionLocalOf { false }
 private val Dark = darkColorScheme(
     primary = Color(0xFFF1DBC5), onPrimary = Color(0xFF231D17),
     primaryContainer = Color(0xFF383028), onPrimaryContainer = Color(0xFFF1DBC5),
     secondary = Color(0xFFC9AF96), onSecondary = Color(0xFF201B17),
-    background = Color(0xFF101010), onBackground = Color(0xFFF2EFE9),
-    surface = Color(0xFF181818), onSurface = Color(0xFFF2EFE9),
-    surfaceVariant = Color(0xFF262523), onSurfaceVariant = Color(0xFFA7A39D),
-    surfaceContainer = Color(0xFF20201F), surfaceContainerHigh = Color(0xFF2B2A28),
+    background = Color(0xFF0E0E0F), onBackground = Color(0xFFF2EFE9),
+    surface = Color(0xFF191A1C), onSurface = Color(0xFFF2EFE9),
+    surfaceVariant = Color(0xFF303135), onSurfaceVariant = Color(0xFFA8AAAE),
+    surfaceContainer = Color(0xFF222326), surfaceContainerHigh = Color(0xFF2B2D30),
     outline = Color(0xFF5A5752), outlineVariant = Color(0xFF33322F),
     error = Color(0xFFE3AD9F), onError = Color(0xFF341913),
 )
@@ -70,7 +70,7 @@ private val Light = lightColorScheme(
     error = Color(0xFF924A36), onError = Color.White,
 )
 private val WonderTypography = Typography(
-    displaySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 36.sp, lineHeight = 41.sp, letterSpacing = (-1.4).sp),
+    displaySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 40.sp, lineHeight = 44.sp, letterSpacing = (-1.8).sp),
     headlineLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-1).sp),
     headlineMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 27.sp, lineHeight = 33.sp, letterSpacing = (-0.6).sp),
     titleLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.4).sp),
@@ -102,16 +102,16 @@ internal fun WonderTheme(settings: AppSettings, artwork: String? = null, content
         val base = if (dark) Dark else Light
         val accent = albumAccent(artwork, true, dark)
         val container = androidx.compose.ui.graphics.lerp(base.surface, accent, if(dark) .18f else .12f)
-        val scheme = base.copy(primary=accent, primaryContainer=container, onPrimaryContainer=accent, secondary=accent)
+        val scheme = base.copy(primary=accent, onPrimary=if(dark) Color(0xFF141414) else Color.White, primaryContainer=container, onPrimaryContainer=accent, secondary=accent)
         CompositionLocalProvider(LocalPlayerGradient provides listOf(container, base.surface)) {
             MaterialTheme(colorScheme = scheme, typography = WonderTypography, content = content)
         }
     }
 }
 
-/** The supplied wonderPlay identity remains coffee on black in both appearance modes. */
+/** Keep the approved copper gradient rather than tinting away its identity. */
 @Composable
-internal fun WonderMark(modifier: Modifier = Modifier, color: Color = Coffee) {
+internal fun WonderMark(modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     Icon(androidx.compose.ui.res.painterResource(com.wonderplay.R.drawable.ic_brand),
         contentDescription="wonderPlay logo", modifier=modifier, tint=color)
 }
@@ -140,7 +140,7 @@ internal fun TactileIcon(icon: ImageVector, label: String, onClick: () -> Unit, 
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val reduced = LocalReducedMotion.current
-    val scale by animateFloatAsState(if (pressed && !reduced) .92f else 1f, spring(stiffness = 750f), label = "control press")
+    val scale by animateFloatAsState(if (pressed && !reduced) .88f else 1f, if(reduced) androidx.compose.animation.core.tween(0) else spring(dampingRatio = .48f, stiffness = 500f), label = "control press")
     val haptics = LocalWonderHaptics.current
     Box(modifier.size(48.dp).graphicsLayer { scaleX = scale; scaleY = scale }
         .background(if (filled) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)) {

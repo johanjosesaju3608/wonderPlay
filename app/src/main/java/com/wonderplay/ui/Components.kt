@@ -1,5 +1,7 @@
 package com.wonderplay.ui
 
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -61,15 +63,15 @@ internal fun SectionHeading(title: String, subtitle: String? = null, action: Str
 internal fun TrackRow(track: Track, onPlay: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier,
     current: Boolean = false, favorite: Boolean = false, trailing: @Composable (() -> Unit)? = null, number: Int? = null, scrollingTitle: Boolean = false) {
     val haptics = LocalWonderHaptics.current
-    Row(modifier.fillMaxWidth().heightIn(min = 76.dp).combinedClickable(
+    Row(modifier.padding(horizontal = 12.dp, vertical = 3.dp).fillMaxWidth().clip(Shape.control).background(if(current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface.copy(alpha=.6f)).heightIn(min = 80.dp).combinedClickable(
         role = Role.Button, onClickLabel = "Play ${track.title}", onLongClickLabel = "Track options",
         onClick = { haptics.perform(HapticEvent.TAP); onPlay() },
         onLongClick = { haptics.perform(HapticEvent.DRAG_START); onMenu() }
-    ).padding(start = Space.page, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    ).padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (number != null) Text(number.toString(), style = MaterialTheme.typography.bodySmall,
             color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(28.dp))
-        Artwork(track, Modifier.size(52.dp))
+        Artwork(track, Modifier.size(54.dp))
         Column(Modifier.weight(1f).padding(start = 14.dp, end = 4.dp)) {
             Text(track.title, modifier = if(scrollingTitle && !LocalReducedMotion.current) Modifier.basicMarquee(iterations=Int.MAX_VALUE) else Modifier, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium,
                 color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
@@ -92,7 +94,11 @@ internal fun TrackRow(track: Track, onPlay: () -> Unit, onMenu: () -> Unit, modi
 @Composable
 internal fun PrimaryAction(label: String, icon: ImageVector? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val haptics = LocalWonderHaptics.current
-    Button(onClick = { haptics.perform(HapticEvent.TAP); onClick() }, shape = Shape.control, modifier = modifier.heightIn(min = 52.dp),
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val reduced = LocalReducedMotion.current
+    val scale by androidx.compose.animation.core.animateFloatAsState(if(pressed && !reduced) .95f else 1f, if(reduced) androidx.compose.animation.core.tween(0) else androidx.compose.animation.core.spring(dampingRatio=.5f,stiffness=450f),label="Action spring")
+    Button(onClick = { haptics.perform(HapticEvent.TAP); onClick() }, interactionSource=interaction, shape = Shape.control, modifier = modifier.graphicsLayer {scaleX=scale;scaleY=scale}.heightIn(min = 56.dp),
         contentPadding = PaddingValues(horizontal = 22.dp, vertical = 14.dp), elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)) {
         if (icon != null) { Icon(icon, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)) }
         Text(label, style = MaterialTheme.typography.labelLarge)

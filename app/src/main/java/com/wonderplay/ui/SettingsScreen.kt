@@ -1,5 +1,7 @@
 package com.wonderplay.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -68,13 +70,13 @@ internal fun SettingsScreen(settings:AppSettings,vm:AppViewModel,onBack:()->Unit
 }
 @Composable
 private fun SettingSwitch(title:String,subtitle:String,checked:Boolean,onChange:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth().clickable {onChange(!checked)}.padding(horizontal=24.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
+    Row(Modifier.padding(horizontal=24.dp,vertical=4.dp).fillMaxWidth().clip(Shape.control).background(MaterialTheme.colorScheme.surfaceContainer).springClick {onChange(!checked)}.padding(horizontal=18.dp,vertical=16.dp),verticalAlignment=Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end=18.dp)) {Text(title,style=MaterialTheme.typography.bodyLarge);Text(subtitle,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(top=4.dp))}
         Switch(checked,onChange)
     }
 }
 @Composable
-private fun Information(title:String,body:String) { Column(Modifier.padding(horizontal=24.dp,vertical=14.dp)) {Text(title,style=MaterialTheme.typography.titleSmall);Text(body,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(top=6.dp))} }
+private fun Information(title:String,body:String) { Column(Modifier.padding(horizontal=24.dp,vertical=6.dp).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer,Shape.control).padding(18.dp)) {Text(title,style=MaterialTheme.typography.titleSmall);Text(body,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(top=6.dp))} }
 
 @Composable
 private fun InformationDialog(title:String,text:String,reduced:Boolean,onDismiss:()->Unit) {
@@ -83,7 +85,7 @@ private fun InformationDialog(title:String,text:String,reduced:Boolean,onDismiss
     val alpha by androidx.compose.animation.core.animateFloatAsState(if(entered) 1f else 0f,androidx.compose.animation.core.tween(if(reduced) 0 else 150),label="Information fade")
     val scale by androidx.compose.animation.core.animateFloatAsState(if(entered) 1f else .97f,androidx.compose.animation.core.tween(if(reduced) 0 else 150),label="Information scale")
     androidx.compose.ui.window.Dialog(onDismissRequest=onDismiss) {
-        Surface(shape=Shape.artwork,color=MaterialTheme.colorScheme.surfaceContainerHigh,modifier=Modifier.fillMaxWidth().graphicsLayer {this.alpha=alpha;scaleX=scale;scaleY=scale}) {
+        Surface(shape=Shape.panel,color=MaterialTheme.colorScheme.surfaceContainerHigh,modifier=Modifier.fillMaxWidth().graphicsLayer {this.alpha=alpha;scaleX=scale;scaleY=scale}) {
             Column(Modifier.padding(24.dp)) {
                 Text(title,style=MaterialTheme.typography.headlineSmall)
                 Text(text,modifier=Modifier.padding(top=16.dp).heightIn(max=440.dp).verticalScroll(rememberScrollState()),style=MaterialTheme.typography.bodySmall)

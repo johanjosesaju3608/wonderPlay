@@ -1,0 +1,13 @@
+# wonderPlay 1.2.0 execution notes
+- User explicitly approved full design implementation and release; proceed inline without another approval round.
+- Existing search row called player.play(allSearchResults,index), confirmed through source inspection. Service already fetches seed-based radio near queue end; isolate search seed and retain that service pipeline.
+- Keep all existing data stores and schemas unchanged; version 10 / 1.2.0.
+- The old Android SDK no longer exists; restored toolchain in temporary storage, not committed.
+- Shared card press and entrance effects transform drawing rather than measured layout. Player layout fraction remains clamped against spring overshoot.
+- UI reviewer found featured playlist truncation and snackbar overlay clearance; both corrected before build.
+- Real search tap test failed against old handler: expected only local:search-1, observed all three search results. Fixed search handler to pass listOf(track).
+- Full suite: 65 unit tests + 19 Android tests passed. Debug/release lint: 0 errors. Release APK signature and alignment checks passed.
+- Signed 1.1.1 baseline seeded using platform-only native Java instrumentation, verified, upgraded using adb install -r to signed 1.2.0, launched and verified all data including queue position and exact WAV bytes. Same SHA-256 certificate 57e273c4ded15d6309142988041734539cdf8022ae7491ed06936ef11589631c.
+- Native Java upgrade probe avoids renamed app/Kotlin classes in old minified releases. Default test runner remains AndroidJUnitRunner; -PupgradeProbe=true selects the probe.
+- Final review: no remaining important actionable findings.
+- Live signed-APK smoke check: Jhoome Jo Pathaan search succeeded, playback reached Media3 state3/playing, radio added six related tracks (queue size7).

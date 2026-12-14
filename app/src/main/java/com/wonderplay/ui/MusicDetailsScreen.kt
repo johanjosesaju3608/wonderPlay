@@ -65,7 +65,7 @@ private data class DetailCard(val id:String,val title:String,val subtitle:String
 @Composable
 private fun DetailCards(cards:List<DetailCard>) {
     Row(Modifier.fillMaxWidth().padding(horizontal=Space.page,vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-        cards.forEach {card ->Surface(onClick=card.click,shape=Shape.artwork,color=MaterialTheme.colorScheme.surfaceContainerHigh,modifier=Modifier.weight(1f)) {
+        cards.forEach {card ->Surface(shape=Shape.panel,color=MaterialTheme.colorScheme.surfaceContainerHigh,modifier=Modifier.weight(1f).appear(40).springClick(card.click)) {
             Column(Modifier.padding(12.dp)) {
                 Artwork(null,Modifier.fillMaxWidth().aspectRatio(1f).clip(Shape.control),artwork=card.art,seed=card.id)
                 Text(card.title,Modifier.padding(top=8.dp),style=MaterialTheme.typography.titleSmall,maxLines=2,overflow=TextOverflow.Ellipsis)

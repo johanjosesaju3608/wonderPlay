@@ -12,9 +12,10 @@ android {
         applicationId = "com.wonderplay"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.1.1"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = 10
+        versionName = "1.2.0"
+        testInstrumentationRunner = if (providers.gradleProperty("upgradeProbe").orNull == "true")
+            "com.wonderplay.upgrade.UpgradeProbe" else "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
         create("release") {

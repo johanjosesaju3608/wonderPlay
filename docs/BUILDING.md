@@ -37,3 +37,9 @@ Without signing variables, release output is unsigned and cannot be installed. T
 
 A manual CI workflow template is in `docs/ci/android.yml`. The currently available GitHub credential cannot publish active workflow files. To enable it with an appropriately authorized credential, move the template to `.github/workflows/android.yml`.
 
+
+## Testing an in-place release update
+
+The platform-only upgrade probe can run against minified old/new APKs without depending on renamed app classes. Build its test APK with `./gradlew assembleDebugAndroidTest -PupgradeProbe=true`, then sign **the test APK** with the same private release key as both app releases. Keep this separate from the normal AndroidJUnitRunner test APK.
+
+On an isolated emulator: install and open the old release once, force-stop it, install the signed probe, then run `adb shell am instrument -w -e phase seed com.wonderplay.test/com.wonderplay.upgrade.UpgradeProbe`. Install the new release using `adb install -r`, open and force-stop it, then run the probe with `-e phase verify`. It checks favorites, playlists, history, local tracks, recent searches, settings, queue position, download metadata and exact offline audio bytes. Never seed this fixture on someone's real library.

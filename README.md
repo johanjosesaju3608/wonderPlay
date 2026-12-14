@@ -11,14 +11,16 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/home-recommendations-1.0.6.png" alt="Discover music on Home" width="280" /></td>
-    <td><img src="docs/screenshots/floating-player-1.0.6.png" alt="Search and the floating player" width="280" /></td>
-    <td><img src="docs/screenshots/artist-picker-1.1.1.png" alt="Explore every artist on a collaboration" width="280" /></td>
+    <td><img src="docs/screenshots/home-1.2.0.png" alt="Discover music on Home" width="280" /></td>
+    <td><img src="docs/screenshots/explore-1.2.0.png" alt="Explore charts and discover music" width="280" /></td>
+    <td><img src="docs/screenshots/player-1.2.0.png" alt="The expanded player with album colours" width="280" /></td>
   </tr>
 </table>
 
 ### Made for the way you listen
 
+- **A little more life.** Rounded cards, layered surfaces and playful spring animations throughout.
+- **Keep the music going.** Start a song from search and continue with related music.
 - **A color for every song.** Album artwork shapes the theme as you listen.
 - **Find your next favorite.** Search songs, albums and official playlists, with recommendations on Home.
 - **Stay with the lyrics.** Synced lines follow playback and open into a full-screen view.

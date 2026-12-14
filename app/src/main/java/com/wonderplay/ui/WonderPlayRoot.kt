@@ -1,6 +1,7 @@
 package com.wonderplay.ui
 
 import androidx.compose.animation.*
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalFocusManager
@@ -78,14 +79,15 @@ fun WonderPlayRoot(viewModel:AppViewModel) {
         CompositionLocalProvider(LocalWonderHaptics provides haptics) {
             Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
                 Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-                    CompositionLocalProvider(LocalOverlayBottom provides (if(player.current != null) 184.dp else 100.dp)) {
+                    CompositionLocalProvider(LocalOverlayBottom provides (if(player.current != null) 196.dp else 110.dp)) {
                         val page = Page(tab, showSettings, detail != null || ui.artistPicker.isNotEmpty() || ui.trackDetails!=null || ui.detailLoading, detail, libraryRoute, ui.artist, ui.artistPicker, ui.trackDetails)
                         AnimatedContent(page, modifier = Modifier.fillMaxSize().clipToBounds(), contentKey = { it.key },
                             transitionSpec = {
-                                val duration = if(settings.reducedMotion) 0 else 240
+                                val duration = if(settings.reducedMotion) 0 else 260
+                                val motion = if(settings.reducedMotion) tween<androidx.compose.ui.unit.IntOffset>(0) else spring(dampingRatio=.78f,stiffness=320f)
                                 val direction = if(targetState.order >= initialState.order) 1 else -1
-                                (slideInHorizontally(tween(duration)) { direction * it / 6 } + fadeIn(tween(duration))) togetherWith
-                                    (slideOutHorizontally(tween(duration)) { -direction * it / 6 } + fadeOut(tween(duration)))
+                                (slideInHorizontally(motion) { direction * it / 5 } + fadeIn(tween(duration))) togetherWith
+                                    (slideOutHorizontally(motion) { -direction * it / 7 } + fadeOut(tween(duration)))
                             }, label = "Page transition") { shown ->
                             when {
                                 shown.settings -> SettingsScreen(settings,vm) { showSettings=false }
@@ -104,7 +106,7 @@ fun WonderPlayRoot(viewModel:AppViewModel) {
                     }
                     FloatingNavigation(tab, { label -> focusManager.clearFocus(); keyboard?.hide(); haptics.perform(HapticEvent.SELECT); if(label=="Search" && tab!="Search") vm.search(""); tab=label; showSettings=false; collection=null; vm.closeAllDetails() }, Modifier.align(Alignment.BottomCenter))
                     player.current?.let { PlayerSurface(player,vm,expanded,{expanded=it},favorites.any { t->t.id==it.id },{vm.toggleFavorite(it)},{queue=true},{menu=it}) }
-                    SnackbarHost(snackbar,Modifier.align(Alignment.BottomCenter).padding(bottom=if(player.current!=null) 152.dp else 72.dp))
+                    SnackbarHost(snackbar,Modifier.align(Alignment.BottomCenter).padding(bottom=if(player.current!=null) 186.dp else 98.dp))
                 }
             }
             if(queue) ModalBottomSheet(onDismissRequest={queue=false},containerColor=MaterialTheme.colorScheme.surface) { QueueSheet(player,vm,{queue=false}) }

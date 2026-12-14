@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,6 +25,7 @@ import com.wonderplay.domain.*
 internal fun LibraryScreen(vm: AppViewModel, favorites: List<Track>, history: List<Track>, locals: List<Track>, playlists: List<Playlist>,
     route: String, onRoute: (String) -> Unit, onImport: () -> Unit, onSearch: () -> Unit,
     onCollection: (MusicCollection) -> Unit, onMenu: (Track) -> Unit, currentId: String?) {
+    val haptics = LocalWonderHaptics.current
     var create by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf<Playlist?>(null) }
     var delete by remember { mutableStateOf<Playlist?>(null) }
@@ -34,10 +36,9 @@ internal fun LibraryScreen(vm: AppViewModel, favorites: List<Track>, history: Li
             PlaylistScreen(selected, vm, onBack = { onRoute("all") }, onMenu = onMenu, currentId = currentId,
                 rename = { rename = selected }, delete = { delete = selected }, onSearch = onSearch)
         } else {
-            ScreenHeader("Your library", "Kept close. Always yours.", action = { TactileIcon(Icons.Rounded.Add, "Create playlist", { create = true }) })
+            ScreenHeader("Your library", "All the sounds you call yours.", action = { TactileIcon(Icons.Rounded.Add, "Create playlist", { create = true }) })
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.page).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("all" to "Overview", "favorites" to "Favorites", "local" to "On device", "downloads" to "Downloads", "albums" to "Albums", "artists" to "Artists", "history" to "History").forEach { (id, label) ->
-                    val haptics = LocalWonderHaptics.current
                     FilterChip(selected = route == id, onClick = { haptics.perform(HapticEvent.SELECT); onRoute(id) }, label = { Text(label) },
                         shape = Shape.control, border = null,
                         colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface, selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -50,6 +51,10 @@ internal fun LibraryScreen(vm: AppViewModel, favorites: List<Track>, history: Li
                     item { Row(Modifier.padding(horizontal = Space.page, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         LibraryTile("Favorites", "${favorites.size} tracks", Icons.Rounded.Favorite, Modifier.weight(1f)) { onRoute("favorites") }
                         LibraryTile("On device", "${locals.size} tracks", Icons.Rounded.FolderOpen, Modifier.weight(1f)) { onRoute("local") }
+                    } }
+                    item { Row(Modifier.padding(horizontal = Space.page, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LibraryTile("Downloads", "Ready for offline", Icons.Rounded.Download, Modifier.weight(1f)) { onRoute("downloads") }
+                        LibraryTile("History", "${history.size} recent plays", Icons.Rounded.History, Modifier.weight(1f)) { onRoute("history") }
                     } }
                     item { Spacer(Modifier.height(24.dp)); SectionHeading("Playlists", action = "New", onAction = { create = true }) }
                     if (playlists.isEmpty()) item { EmptyState("Make a little collection", "For the long way home, the late hours, or whatever feels right.", Icons.Rounded.PlaylistAdd,
@@ -95,11 +100,10 @@ internal fun LibraryScreen(vm: AppViewModel, favorites: List<Track>, history: Li
 
 @Composable
 private fun LibraryTile(title: String, subtitle: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    val haptics = LocalWonderHaptics.current
-    Surface(onClick = { haptics.perform(HapticEvent.TAP); onClick() }, color = MaterialTheme.colorScheme.surfaceContainer, shape = Shape.control, modifier = modifier) {
-        Column(Modifier.padding(18.dp)) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = Shape.panel, modifier = modifier.appear(70).springClick(onClick)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp)) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(25.dp))
-            Spacer(Modifier.height(24.dp)); Text(title, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(30.dp)); Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
     }
@@ -107,8 +111,7 @@ private fun LibraryTile(title: String, subtitle: String, icon: ImageVector, modi
 
 @Composable
 internal fun ActionRow(icon: ImageVector, title: String, subtitle: String? = null, onClick: () -> Unit) {
-    val haptics = LocalWonderHaptics.current
-    Row(Modifier.fillMaxWidth().clickable { haptics.perform(HapticEvent.TAP); onClick() }.padding(horizontal = Space.page, vertical = 14.dp).heightIn(min = 38.dp),
+    Row(Modifier.padding(horizontal = Space.page, vertical = 4.dp).fillMaxWidth().clip(Shape.control).background(MaterialTheme.colorScheme.surfaceContainer).springClick(onClick).padding(horizontal = 18.dp, vertical = 16.dp).heightIn(min = 38.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
@@ -121,8 +124,7 @@ internal fun ActionRow(icon: ImageVector, title: String, subtitle: String? = nul
 
 @Composable
 private fun CollectionRow(title: String, subtitle: String, track: Track?, icon: ImageVector, onClick: () -> Unit) {
-    val haptics = LocalWonderHaptics.current
-    Row(Modifier.fillMaxWidth().clickable { haptics.perform(HapticEvent.TAP); onClick() }.padding(horizontal = Space.page, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(horizontal = Space.page, vertical = 5.dp).fillMaxWidth().clip(Shape.panel).background(MaterialTheme.colorScheme.surfaceContainer).springClick(onClick).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         if (track == null) Box(Modifier.size(60.dp).background(MaterialTheme.colorScheme.surfaceContainer, Shape.artwork), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
         } else Artwork(track, Modifier.size(60.dp))

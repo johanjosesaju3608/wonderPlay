@@ -62,8 +62,8 @@ internal fun LyricsPanelContent(state: LyricsState, track: Track, positionMs: Lo
             state.loading -> Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Text("Finding lyrics…", Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodySmall) }
             lyric?.instrumental == true -> Text("Instrumental · no sung lyrics", style = MaterialTheme.typography.bodyMedium)
             lyric != null && lyric.lines.isNotEmpty() -> {
-                Surface(Modifier.fillMaxWidth().clickable { full = true }.testTag("Synced lyrics preview"), shape = Shape.panel, color = MaterialTheme.colorScheme.primary.copy(alpha = .12f)) {
-                    Column(Modifier.padding(18.dp)) {
+                Surface(Modifier.fillMaxWidth().clickable { full = true }.testTag("Synced lyrics preview"), shape = Shape.panel, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Column(Modifier.padding(24.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) { Text("Lyrics", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall); Icon(Icons.Rounded.OpenInFull, "Expand lyrics", Modifier.size(18.dp)) }
                         val index = LrcParser.activeIndex(lyric.lines, positionMs)
                         val start = (index - 1).coerceAtLeast(0).coerceAtMost((lyric.lines.size - 4).coerceAtLeast(0))
